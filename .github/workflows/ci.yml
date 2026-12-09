@@ -82,7 +82,10 @@ jobs:
           sudo install -d /opt/pihome-vision/.venv/bin
           sudo ln -sf /usr/bin/true /opt/pihome-vision/.venv/bin/pihome-vision
 
-          output=$(systemd-analyze verify deploy/pihome-vision.service 2>&1)
+          # The runner's own units warn too (CPUAccounting= removed in newer
+          # systemd), so only what is not about them counts.
+          output=$(systemd-analyze verify deploy/pihome-vision.service 2>&1 |
+            grep -v -E '^/(usr/)?lib/systemd/' || true)
           if [ -n "$output" ]; then
             echo "$output"
             echo "::error file=deploy/pihome-vision.service::systemd-analyze reported a problem"
